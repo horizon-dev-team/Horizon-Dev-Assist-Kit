@@ -23,7 +23,7 @@ class InstallerTests(unittest.TestCase):
             subprocess.run(cmd + ["--check"], check=True, capture_output=True)
             # Migration removes unchanged legacy kit entries, not custom files.
             import json, hashlib
-            manifest = checkout / ".horizon-ai-kit.json"
+            manifest = checkout / ".horizon-dev-assist-kit.json"
             old = json.loads(manifest.read_text())
             legacy = checkout / "CLAUDE.md"
             legacy.write_bytes(b"old managed content")
@@ -32,7 +32,11 @@ class InstallerTests(unittest.TestCase):
             custom.parent.mkdir(parents=True)
             custom.write_bytes(b"user content")
             old[".cursor/rules/horizon.mdc"] = hashlib.sha256(b"old managed content").hexdigest()
-            manifest.write_text(json.dumps(old))
+            legacy_manifest = checkout / ".horizon-ai-kit.json"
+            manifest.unlink()
+            legacy_manifest.write_text(json.dumps(old))
+            previous_check = subprocess.run(cmd + ["--check"], capture_output=True)
+            self.assertNotEqual(previous_check.returncode, 0)
             subprocess.run(cmd, check=True, capture_output=True)
             self.assertFalse(legacy.exists())
             self.assertEqual(custom.read_bytes(), b"user content")

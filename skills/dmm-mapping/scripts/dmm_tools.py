@@ -4,8 +4,8 @@
 
 Lookup order for the folder that holds the binaries:
   1. DMM_TOOLS: path to dmm-tools(.exe), or to the folder that holds it.
-  2. <kit>/tools/bin/, where optional locally installed binaries. The kit is
-     HORIZON_AI_KIT, or the folder three levels above this script.
+  2. <kit>/tools/bin/, for optional locally installed binaries. Set
+     HORIZON_DEV_ASSIST_KIT (legacy HORIZON_AI_KIT also accepted).
   3. ~/code/tg-tools/bin/ (older shared location some machines still use).
   4. PATH.
 
@@ -28,11 +28,15 @@ def candidate_dirs():
     if env:
         p = Path(env).expanduser()
         yield p.parent if p.is_file() else p
-    kit = os.environ.get("HORIZON_AI_KIT")
+    kit = os.environ.get("HORIZON_DEV_ASSIST_KIT") or os.environ.get("HORIZON_AI_KIT")
     if kit:
         yield Path(kit) / "tools" / "bin"
-    # scripts/ -> dmm-mapping/ -> skills/ -> kit root (resolve() follows junctions)
-    yield Path(__file__).resolve().parents[3] / "tools" / "bin"
+    # Source kit or a project-local skill snapshot.
+    base = Path(__file__).resolve().parents[3]
+    yield base / "tools" / "bin"
+    if base.name == ".agents":
+        yield base.parent / ".horizon-dev-assist-kit" / "tools" / "bin"
+        yield base.parent / ".horizon-ai-kit" / "tools" / "bin"
     yield Path.home() / "code" / "tg-tools" / "bin"
 
 

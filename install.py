@@ -6,7 +6,8 @@ import json
 from pathlib import Path
 
 KIT = Path(__file__).resolve().parent
-MANIFEST = Path(".horizon-ai-kit.json")
+MANIFEST = Path(".horizon-dev-assist-kit.json")
+LEGACY_MANIFEST = Path(".horizon-ai-kit.json")
 
 def digest(data):
     return hashlib.sha256(data.replace(b"\r\n", b"\n")).hexdigest()
@@ -33,7 +34,8 @@ def main():
     if not (root / "tgstation.dme").is_file() or not (root / "_horizon").is_dir():
         parser.error("not a Horizon-Core checkout")
     manifest = root / MANIFEST
-    old = json.loads(manifest.read_text(encoding="utf-8")) if manifest.exists() else {}
+    previous = manifest if manifest.exists() else root / LEGACY_MANIFEST
+    old = json.loads(previous.read_text(encoding="utf-8")) if previous.exists() else {}
     desired = files()
     planned = {str(p.as_posix()): digest(data) for p, data in desired.items()}
     for p in desired:
@@ -43,7 +45,7 @@ def main():
     legacy = {key: value for key, value in old.items() if key == "CLAUDE.md" or key == ".cursor/rules/horizon.mdc" or (key.startswith(".claude/skills/") and len(Path(key).parts) == 4 and Path(key).name == "SKILL.md" and ".." not in Path(key).parts)}
     if args.check:
         drift = [str(p) for p,data in desired.items() if not (root/p).is_file() or digest((root/p).read_bytes()) != digest(data)]
-        if drift or old != planned:
+        if drift or old != planned or not manifest.is_file():
             parser.exit(1, "Missing or out-of-date: " + ", ".join(drift or [str(MANIFEST)]) + "\n")
         print(f"Verified {len(desired)} installed files.")
         return
