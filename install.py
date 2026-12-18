@@ -9,7 +9,7 @@ KIT = Path(__file__).resolve().parent
 MANIFEST = Path(".horizon-ai-kit.json")
 
 def digest(data):
-    return hashlib.sha256(data).hexdigest()
+    return hashlib.sha256(data.replace(b"\r\n", b"\n")).hexdigest()
 
 def files():
     result = {

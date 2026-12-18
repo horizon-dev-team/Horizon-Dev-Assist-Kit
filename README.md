@@ -28,3 +28,7 @@ Codex: AGENTS.md и .agents/skills. Claude Code: CLAUDE.md и .claude/skills (у
 - Horizon-AI-Kit: источник правил и Skills. Обновляйте их здесь, затем повторно запускайте установщик в Core.
 
 Для маппинга установите SpacemanDMM отдельно, добавьте его в PATH или задайте DMM_TOOLS. Python-зависимости для анализа карт/спрайтов: `python -m pip install -r requirements.txt`. Проверяйте эвристики по актуальной ветке игры. Не создавайте полноценные карты. Не создавайте PR от имени агента.
+
+## Проверка установщика
+
+Запустите `python -m unittest discover -s tests` для smoke-теста без реального игрового checkout.

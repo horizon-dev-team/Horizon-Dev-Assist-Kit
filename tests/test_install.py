@@ -1,0 +1,31 @@
+"""Smoke test installation, repeatability, conflict protection and Windows line endings."""
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+KIT = Path(__file__).resolve().parents[1]
+
+class InstallerTests(unittest.TestCase):
+    def test_install(self):
+        with tempfile.TemporaryDirectory() as temp:
+            checkout = Path(temp)
+            (checkout / "_horizon").mkdir()
+            (checkout / "tgstation.dme").touch()
+            cmd = [sys.executable, str(KIT / "install.py"), str(checkout)]
+            subprocess.run(cmd, check=True, capture_output=True)
+            subprocess.run(cmd + ["--check"], check=True, capture_output=True)
+            subprocess.run(cmd, check=True, capture_output=True)
+            rules = checkout / "AGENTS.md"
+            original = rules.read_bytes()
+            rules.write_bytes(original.replace(b"\n", b"\r\n"))
+            subprocess.run(cmd + ["--check"], check=True, capture_output=True)
+            rules.write_bytes(original + b"\nlocal changes\n")
+            result = subprocess.run(cmd, capture_output=True)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn(b"Refusing to overwrite", result.stderr)
+            self.assertTrue(rules.read_bytes().endswith(b"local changes\n"))
+
+if __name__ == "__main__":
+    unittest.main()
