@@ -21,6 +21,24 @@ class InstallerTests(unittest.TestCase):
             original = rules.read_bytes()
             rules.write_bytes(original.replace(b"\n", b"\r\n"))
             subprocess.run(cmd + ["--check"], check=True, capture_output=True)
+            # Migration removes unchanged legacy kit entries, not custom files.
+            import json, hashlib
+            manifest = checkout / ".horizon-ai-kit.json"
+            old = json.loads(manifest.read_text())
+            legacy = checkout / "CLAUDE.md"
+            legacy.write_bytes(b"old managed content")
+            old["CLAUDE.md"] = hashlib.sha256(legacy.read_bytes()).hexdigest()
+            custom = checkout / ".cursor/rules/horizon.mdc"
+            custom.parent.mkdir(parents=True)
+            custom.write_bytes(b"user content")
+            old[".cursor/rules/horizon.mdc"] = hashlib.sha256(b"old managed content").hexdigest()
+            manifest.write_text(json.dumps(old))
+            subprocess.run(cmd, check=True, capture_output=True)
+            self.assertFalse(legacy.exists())
+            self.assertEqual(custom.read_bytes(), b"user content")
+            self.assertEqual(len(list((checkout / ".agents/skills").glob("*/SKILL.md"))), 6)
+            self.assertFalse((checkout / ".claude").exists())
+            subprocess.run(cmd + ["--check"], check=True, capture_output=True)
             rules.write_bytes(original + b"\nlocal changes\n")
             result = subprocess.run(cmd, capture_output=True)
             self.assertNotEqual(result.returncode, 0)

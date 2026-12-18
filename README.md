@@ -2,16 +2,22 @@
 
 Проектные правила и Skills для Horizon-Dream/Horizon-Core. Канонический комплект, адаптированный из Voidcrew AI Kit под утверждённые правила Horizon. См. [NOTICE](NOTICE.md) и [лицензию AGPL-3.0](LICENSE).
 
-## Установка в Horizon-Core (Windows/Linux)
-```bash
-git clone https://github.com/horizon-dev-team/Horizon-AI-Kit.git
-python Horizon-AI-Kit/install.py /path/to/Horizon-Core
-python Horizon-AI-Kit/install.py /path/to/Horizon-Core --check
-```
-Windows PowerShell: `./install.ps1 -Checkout C:\path\to\Horizon-Core`.
-Python 3.11+. Установщик не скачивает зависимости, не запускает сборку, не делает commit/push и не создаёт PR. Не перезаписывает несогласованные локальные правки; при конфликте сначала сверьте изменения. Повторный запуск обновляет неизменённые управляемые файлы. Устаревшие файлы не удаляются автоматически. 
+## Установка для GPT/Codex
 
-Codex: AGENTS.md и .agents/skills. Claude Code: CLAUDE.md и .claude/skills (указатели на канонические локальные Skills). Cursor: .cursor/rules/horizon.mdc. Другие агенты: загрузить AGENTS.md и нужный SKILL.md вручную, если автоматическое обнаружение не поддерживается.
+В корне Horizon-Core (после принятия ветки подключения):
+- Windows: запустить `INSTALL_AI_KIT.cmd`.
+- Windows/Linux/macOS: `python install-ai-kit.py` (или `python3`).
+
+Повторный запуск обновляет комплект. `python install-ai-kit.py --check` проверяет локальную установку без загрузки. Нужны Git и Python 3.11+. Подробности: [инструкция в Horizon-Core](https://github.com/horizon-dev-team/Horizon-Core/blob/setup/horizon-ai-kit/HORIZON-AI-KIT.md).
+
+Если в вашей ветке ещё нет bootstrap-скрипта, выполните из корня игры:
+```bash
+git clone https://github.com/horizon-dev-team/Horizon-AI-Kit.git .horizon-ai-kit
+python .horizon-ai-kit/install.py .
+```
+Обновление такого способа: `git -C .horizon-ai-kit pull --ff-only`, затем повторный запуск install.py. При отсутствии .gitignore добавьте локальные исключения для AGENTS.md, .agents/skills/, .horizon-ai-kit/, .horizon-ai-kit.json и docs/agent-kit/ (или переключитесь на ветку подключения).
+
+Устанавливаются только проектные правила GPT/Codex: `AGENTS.md` и `.agents/skills/`, плюс локальные лицензионные уведомления. Не загружайте другие агентные интеграции. Конфликтующие локальные правки не перезаписываются. Не выполняет commit/push и не создаёт PR. Локальная установка не добавляет Skills в личный каталог ChatGPT.
 
 | Skill | Назначение |
 |---|---|
